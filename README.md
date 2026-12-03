@@ -4,8 +4,8 @@ Dark theme for **siboot** in **a-Shell** / **a-Shell mini** on iOS, set up as a 
 
 ## Usage & Updates
 
-- Run `siboot` in **a-Shell** anytime to launch the app.
-- Updating—especially clicking **Check for updates** inside the app—changes the theme appearance and can switch it back to the original theme. To restore or update the dark theme, run the install command above again after updating `siboot.zip` and its `SHA256` hash in `install.sh`.
+Run `siboot` in **a-Shell** anytime to launch the app.
+Updating—especially clicking **Check for updates** inside the app—changes the theme appearance and can switch it back to the original theme. To restore or update the dark theme, run the install command above again after updating `siboot.zip` and its `SHA256` hash in `install.sh`.
 
 ## Install in a-Shell
 
