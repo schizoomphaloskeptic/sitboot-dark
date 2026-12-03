@@ -17,4 +17,4 @@ Needs iOS 27 or later, Wi-Fi, and, from the App Store, **a-Shell** (or **a-Shell
 Then paste this line into a-Shell and press Return:
 
 ```sh
-curl -fsSL [https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh](https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh) | sh
+curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh | sh
