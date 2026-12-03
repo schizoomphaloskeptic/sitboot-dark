@@ -107,9 +107,27 @@ if [ "$ok" = 1 ]; then
   rm -f "$BIN"
   printf '%s\n' \
     '#!/usr/bin/env python3' \
-    'import os, sys' \
+    'import glob, os, sys' \
     'home = os.environ.get("HOME") or os.path.expanduser("~")' \
-    'app = os.path.join(home, "Documents", ".siboot", "app", "siboot.zip")' \
+    'app_dir = os.path.join(home, "Documents", ".siboot", "app")' \
+    'app = os.path.join(app_dir, "siboot.zip")' \
+    'current_file = os.path.join(app_dir, "current")' \
+    'if os.path.exists(current_file):' \
+    '    try:' \
+    '        with open(current_file, "r", encoding="utf-8") as f:' \
+    '            ref = f.read().strip()' \
+    '        if ref:' \
+    '            cand = ref if os.path.isabs(ref) else os.path.join(app_dir, ref)' \
+    '            if os.path.exists(cand):' \
+    '                app = cand' \
+    '            elif os.path.exists(cand + ".zip"):' \
+    '                app = cand + ".zip"' \
+    '    except OSError:' \
+    '        pass' \
+    'if not os.path.exists(app):' \
+    '    zips = sorted(glob.glob(os.path.join(app_dir, "siboot*.zip")), key=os.path.getmtime, reverse=True)' \
+    '    if zips:' \
+    '        app = zips[0]' \
     'if not os.path.exists(app):' \
     '    sys.exit("siboot is not installed; run its install script again.")' \
     'sys.path.insert(0, app)' \
