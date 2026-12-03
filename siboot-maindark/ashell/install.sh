@@ -1,9 +1,9 @@
 #!/bin/sh
 # siboot for a-Shell or a-Shell mini (App Store). Paste into either and press Return:
-#   curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh | sh
 # It installs siboot and opens it. BRANCH below is where it downloads from.
 #
-# Puts siboot (bin/siboot.zip, checked against SHA256 below) in
+# Puts siboot (siboot-maindark/ashell/bin/siboot.zip, checked against SHA256 below) in
 # Documents/.siboot/app and the siboot command in Documents/bin, where
 # a-Shell looks for commands. Run it again to update; `siboot update` and
 # About › Check for updates do the same from siboot.
@@ -24,8 +24,8 @@
 SHA256=b19b9a5ef0c75f8e41147e4084109c19997a6ed5bd27aa6e1211a7718c817311
 VERSION=2.0.1
 BRANCH=main
-FILE=bin/siboot.zip
-BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/$BRANCH https://cdn.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH https://fastly.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH https://gcore.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH}"
+FILE=siboot-maindark/ashell/bin/siboot.zip
+BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/$BRANCH https://cdn.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH https://fastly.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH https://gcore.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH}"
 
 DOCS="$HOME/Documents"
 WORK="$DOCS/.siboot/install"
@@ -34,7 +34,7 @@ installed=0
 if [ "$TERM_PROGRAM" != "a-Shell" ]; then
   echo "siboot runs in a-Shell or a-Shell mini, free on the"
   echo "App Store. Open one of them and paste this line there:"
-  echo "  curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh | sh"
+  echo "  curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh | sh"
   ok=0
 fi
 if [ "$ok" = 1 ]; then
