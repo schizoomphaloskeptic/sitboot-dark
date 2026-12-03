@@ -9,6 +9,7 @@ Open **a-Shell** or **a-Shell mini**, paste this line, and press **Return**:
 ```sh
 curl -fsSL [https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh](https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh) | sh
 
+
 ## Usage & Updates
 
 - Run `siboot` in **a-Shell** anytime to launch the app.
