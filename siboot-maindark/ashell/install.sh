@@ -1,9 +1,9 @@
 #!/bin/sh
-# sitboot-dark for a-Shell or a-Shell mini (App Store). Paste into either and press Return:
-#   curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh | sh
-# It installs sitboot-dark and opens it. BRANCH below is where it downloads from.
+# siboot for a-Shell or a-Shell mini (App Store). Paste into either and press Return:
+#   curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh | sh
+# It installs siboot and opens it. BRANCH below is where it downloads from.
 #
-# Puts siboot (FILE, checked against SHA256 below) in
+# Puts siboot (bin/siboot.zip, checked against SHA256 below) in
 # Documents/.siboot/app and the siboot command in Documents/bin, where
 # a-Shell looks for commands. Run it again to update; `siboot update` and
 # About › Check for updates do the same from siboot.
@@ -20,13 +20,12 @@
 #
 # a-Shell and a-Shell mini name themselves in TERM_PROGRAM, as siboot reads it
 # (siboot/ashell.py). Pasted anywhere else (Open Minis, a computer), the line
-# installs nothing and says where siboot runs.
-
+# installs nothing and says where siboot runs (as BariStore 1.3.0's does).
 SHA256=b19b9a5ef0c75f8e41147e4084109c19997a6ed5bd27aa6e1211a7718c817311
-VERSION=2.0.1-dark
+VERSION=2.0.1
 BRANCH=main
-FILE=siboot-maindark/ashell/bin/siboot.zip
-BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/$BRANCH https://cdn.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH https://fastly.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH https://gcore.jsdelivr.net/gh/schizoomphaloskeptic/sitboot-dark@$BRANCH}"
+FILE=bin/siboot.zip
+BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/$BRANCH https://cdn.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH https://fastly.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH https://gcore.jsdelivr.net/gh/schizoomphaloskeptic/siboot-dark@$BRANCH}"
 
 DOCS="$HOME/Documents"
 WORK="$DOCS/.siboot/install"
@@ -35,7 +34,7 @@ installed=0
 if [ "$TERM_PROGRAM" != "a-Shell" ]; then
   echo "siboot runs in a-Shell or a-Shell mini, free on the"
   echo "App Store. Open one of them and paste this line there:"
-  echo "  curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/sitboot-dark/main/siboot-maindark/ashell/install.sh | sh"
+  echo "  curl -fsSL https://raw.githubusercontent.com/schizoomphaloskeptic/siboot-dark/main/install.sh | sh"
   ok=0
 fi
 if [ "$ok" = 1 ]; then
@@ -46,6 +45,10 @@ if [ "$ok" = 1 ]; then
   fi
 fi
 if [ "$ok" = 1 ]; then
+  # check.py: the SHA-256 checked, then the build put in place (siboot's
+  # modules an earlier run left loaded in a-Shell's Python let go first).
+  # Written with dash's own printf: a heredoc fed to cat, an a-Shell
+  # command, read the terminal instead, and the line hung (2026-12-01).
   printf '%s\n' \
     'import hashlib' \
     'import sys' \
@@ -72,24 +75,50 @@ if [ "$ok" = 1 ]; then
     '    print("siboot %s is installed." % version)' \
     > "$WORK/check.py"
   echo "Downloading siboot $VERSION..."
+  # Each copy is checked, and the next host tried, by what check.py leaves
+  # (the done file), not by exit statuses.
   for base in $BASES; do
-    if [ ! -f "$WORK/done" ]; then
-      rm -f "$WORK/siboot.zip"
-      curl -fsSL --connect-timeout 20 -o "$WORK/siboot.zip" "$base/$FILE"
-      python3 "$WORK/check.py" "$WORK/siboot.zip" "$SHA256" "$WORK/done" "$base"
+    url="$base/$FILE"
+    zip="$WORK/siboot.zip"
+    done_file="$WORK/done"
+    rm -f "$zip" "$done_file"
+    if command -v curl >/dev/null 2>&1; then
+      curl -fsSL --connect-timeout 15 --max-time 120 "$url" -o "$zip" 2>/dev/null || true
+    elif command -v python3 >/dev/null 2>&1; then
+      python3 - "$url" "$zip" <<'PY' 2>/dev/null || true
+import sys, urllib.request
+with urllib.request.urlopen(sys.argv[1], timeout=30) as r, open(sys.argv[2], "wb") as f:
+    f.write(r.read())
+PY
+    fi
+    python3 "$WORK/check.py" "$zip" "$SHA256" "$done_file" "$base"
+    if [ -f "$done_file" ]; then
+      installed=1
+      break
     fi
   done
-  if [ -f "$WORK/done" ]; then
-    installed=1
-    echo "Next time, just type siboot."
-    echo ""
-  else
-    echo "Couldn't download siboot. Check the internet"
-    echo "connection, wait a few minutes after an"
-    echo "update, and paste the line again."
+  if [ "$installed" != 1 ]; then
+    echo "Could not install siboot $VERSION."
+    ok=0
   fi
-  rm -rf "$WORK"
 fi
-if [ "$installed" = 1 ] && [ -z "$SIBOOT_NO_START" ]; then
-  python3 "$DOCS/bin/siboot"
+if [ "$ok" = 1 ]; then
+  BIN="$DOCS/bin/siboot"
+  rm -f "$BIN"
+  printf '%s\n' \
+    '#!/usr/bin/env python3' \
+    'import os, sys' \
+    'home = os.environ.get("HOME") or os.path.expanduser("~")' \
+    'app = os.path.join(home, "Documents", ".siboot", "app", "siboot.zip")' \
+    'if not os.path.exists(app):' \
+    '    sys.exit("siboot is not installed; run its install script again.")' \
+    'sys.path.insert(0, app)' \
+    'from siboot import launcher' \
+    'sys.exit(launcher.run(sys.argv[1:]))' \
+    > "$BIN"
+  chmod +x "$BIN" 2>/dev/null || true
+  rm -rf "$WORK"
+  if [ "${SIBOOT_NO_START:-0}" != "1" ]; then
+    exec "$BIN" </dev/null
+  fi
 fi
